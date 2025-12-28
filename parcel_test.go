@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -27,76 +26,79 @@ func getTestParcel() Parcel {
 func TestAddGetDelete(t *testing.T) {
 	db, err := sql.Open("sqlite", "tracker.db")
 	require.NoError(t, err)
+	defer db.Close()
 
 	store := NewParcelStore(db)
 	parcel := getTestParcel()
 
 	//insert
 	id, err := store.Add(parcel)
-	assert.NoError(t, err)
-	assert.NotEmpty(t, id)
+	require.NoError(t, err)
+	require.NotEmpty(t, id)
 
 	//get
 	getParcel, err := store.Get(id)
-	assert.NoError(t, err)
-	assert.Equal(t, parcel, getParcel)
+	require.NoError(t, err)
+	require.Equal(t, parcel, getParcel)
 
 	// delete
 	err = store.Delete(id)
-	assert.NoError(t, err)
-	getParcel, err = store.Get(id)
-	assert.Error(t, err)
-	assert.Empty(t, getParcel)
+	require.NoError(t, err)
+	_, err = store.Get(id)
+	require.Error(t, err)
 
 }
 
 func TestSetAddress(t *testing.T) {
 	db, err := sql.Open("sqlite", "tracker.db")
 	require.NoError(t, err)
+	defer db.Close()
 
 	store := NewParcelStore(db)
 	parcel := getTestParcel()
 
 	id, err := store.Add(parcel)
-	assert.NoError(t, err)
-	assert.NotEmpty(t, id)
+	require.NoError(t, err)
+	require.NotEmpty(t, id)
 
 	// set address
 	newAddress := "new test address"
 	err = store.SetAddress(id, newAddress)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 
 	// check
 	getParcel, err := store.Get(id)
-	assert.NoError(t, err)
-	assert.Equal(t, newAddress, getParcel.Address)
+	require.NoError(t, err)
+	require.Equal(t, newAddress, getParcel.Address)
 }
 
 func TestSetStatus(t *testing.T) {
 	db, err := sql.Open("sqlite", "tracker.db")
 	require.NoError(t, err)
+	defer db.Close()
 
 	store := NewParcelStore(db)
 	parcel := getTestParcel()
 
 	id, err := store.Add(parcel)
-	assert.NoError(t, err)
-	assert.NotEmpty(t, id)
+	require.NoError(t, err)
+	require.NotEmpty(t, id)
 
 	// set status
 	err = store.SetStatus(id, ParcelStatusSent)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 
 	// check
 	getParcel, err := store.Get(id)
-	assert.NoError(t, err)
-	assert.Equal(t, ParcelStatusSent, getParcel.Status)
+	require.NoError(t, err)
+	require.Equal(t, ParcelStatusSent, getParcel.Status)
 
 }
 
 func TestGetByClient(t *testing.T) {
 	db, err := sql.Open("sqlite", "tracker.db")
 	require.NoError(t, err)
+	defer db.Close()
 
 	store := NewParcelStore(db)
 
@@ -116,8 +118,8 @@ func TestGetByClient(t *testing.T) {
 	// add
 	for i := 0; i < len(parcels); i++ {
 		id, err := store.Add(parcels[i])
-		assert.NoError(t, err)
-		assert.NotEmpty(t, id)
+		require.NoError(t, err)
+		require.NotEmpty(t, id)
 
 		parcels[i].Number = id
 
@@ -126,11 +128,11 @@ func TestGetByClient(t *testing.T) {
 
 	// get by client
 	storedParcels, err := store.GetByClient(client)
-	assert.NoError(t, err)
-	assert.Equal(t, len(parcels), len(storedParcels))
+	require.NoError(t, err)
+	require.Len(t, parcels, len(storedParcels))
 
 	// check
 	for _, parcel := range storedParcels {
-		assert.Equal(t, parcelMap[parcel.Number], parcel)
+		require.Equal(t, parcelMap[parcel.Number], parcel)
 	}
 }
